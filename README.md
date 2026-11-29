@@ -17,11 +17,23 @@
 | SSH·내부 및 아웃바운드 | SSH `ec2-user`, 호스트 키 대조, Nginx 활성, 내부 `localhost/` 200, 외부 `https://example.com/` 200. [EC2 내부 기록](docs/evidence/sydney-host.txt) |
 | 최소권한 | AWS가 발급한 프로젝트 세션에서 전용 `PeerSydneyWebLab` 역할을 준비하고, 실제 생성·삭제 작업은 그 제한 역할로 실행. [IAM 검증](docs/evidence/sydney-iam.txt) |
 | 장애 및 정리 | 리전과 태그 조건에 따른 실제 권한 검사, EC2·EBS·EIP·IGW·VPC 종료·삭제·미할당 근거. [트러블슈팅](docs/troubleshooting.md) · [정리 체크리스트](docs/cleanup-checklist.md) |
+| HTTPS 보너스 | 별도 시드니 시연 EC2에 무료 서브도메인과 Let’s Encrypt 인증서를 적용했다. 외부 HTTPS 홈페이지와 `/health`에서 200을 확인했다. [검증 원본](docs/evidence/sydney-demo-https.txt) |
 | Docker 보너스 | Nginx 컨테이너의 호스트 80 → 컨테이너 80과 내부·외부 응답 확인. [Docker 실행 화면](docs/evidence/sydney-docker.jpg) · [컨테이너 외부 응답 화면](docs/evidence/sydney-docker-health.jpg) |
 
 **[시드니 실습 재현 절차](docs/sydney-run.md)**에 계정·IAM 역할 준비부터 배포, 검증, 정리 명령을 담았다. 외부 스크린샷은 실습 PC가 실행한 curl의 저장된 출력을 표시한다. IP는 당시 검증용 기록이며, 종료 후 사후 평가에서는 저장된 증빙을 사용한다.
 
 이전 서울의 네트워크 구성과 오리건 교육용 배포 기록도 보존했다. [서울 구성 기록](docs/evidence/aws-network.json) · [오리건 외부 응답](docs/evidence/external-health.txt)
+
+## 보너스 1 · HTTPS 적용
+
+2026년 11월 29일, 시드니의 하루 시연 EC2(`i-05981fc2b174d472d`)에 아래 설정을 적용했다.
+
+1. 무료 [sslip.io DNS](https://sslip.io/)에서 `aws-ec2-lab-15-135-83-167.sslip.io`의 A 레코드가 시연 EC2 퍼블릭 IPv4인 `15.135.83.167`을 반환하는지 확인했다.
+2. Certbot의 웹 루트 방식으로 HTTP-01 검증을 완료하고, Let’s Encrypt 인증서의 전체 체인과 개인 키를 Nginx의 TLS 설정에 연결했다. 외부 PC에서 인증서의 호스트 이름과 발급자(Let’s Encrypt YE1)를 확인했다.
+3. 시연 EC2 보안 그룹에 IPv4 전체에서 들어오는 HTTPS(TCP 443)를 허용했다. 기존 HTTP 80은 필수 과제의 원래 검증을 위해 유지했다.
+4. 외부 PC에서 인증서 검증을 켠 상태로 HTTPS 홈페이지와 `/health`를 요청했다. 둘 다 `200`을 반환했고 `/health` 본문은 `OK`였다. [DNS·HTTPS 응답·인증서 원본](docs/evidence/sydney-demo-https.txt)
+
+시연 당시 홈페이지 주소는 `https://aws-ec2-lab-15-135-83-167.sslip.io/`였다. 시연 EC2의 자동 종료 예정은 **2026-11-30 19:39:52 KST**다. 종료 후에는 퍼블릭 IP가 재할당될 수 있으므로 저장된 검증 기록으로 평가한다.
 
 ## 동료평가를 시작하는 순서
 
@@ -74,6 +86,6 @@
 | IAM 조회에 `Resource: "*"`가 있는 이유는요? | 개별 ARN 지정을 지원하지 않는 목록/조회 호출을 수행하기 위해 사용한다. 조회 액션을 열거하고 시드니 리전 조건을 둔다. 변경·종료에는 별도의 ARN·태그 제약이 있다. |
 | 왜 NAT Gateway나 EIP를 쓰지 않았나요? | 이 과제는 퍼블릭 EC2 한 대가 직접 외부 요청을 받는 구성이다. 자동 할당 IPv4와 IGW로 충족되며 NAT Gateway나 고정 주소 유지 비용을 추가할 이유가 없다. 자동 할당 IPv4도 과금 대상으로 확인한다. |
 | EC2를 중지하면 정리가 끝난 건가요? | 중지된 인스턴스의 EBS는 남는다. 종료 상태, 루트 볼륨 소멸, EIP 할당 여부, 네트워크 삭제까지 ID별로 확인한다. 직후 Billing 숫자만으로 판단하기는 어렵다. |
-| 가용 영역 장애나 HTTPS도 대응하나요? | 단일 AZ·단일 EC2가 이번 필수 범위다. AZ 장애 시 서비스가 중단되고 HTTP는 전송 내용을 암호화하지 않는다. Docker 보너스는 실증했고 HTTPS는 선택하지 않았다. |
+| 가용 영역 장애나 HTTPS도 대응하나요? | 단일 AZ·단일 EC2가 이번 필수 범위다. AZ 장애 시 서비스가 중단되고 HTTP는 전송 내용을 암호화하지 않는다. Docker는 최초 제출 EC2에서 검증했다. 별도 시연 EC2에서는 Nginx에 Let’s Encrypt 인증서를 적용하고 HTTPS 외부 접속을 검증했다. [HTTPS 증빙](docs/evidence/sydney-demo-https.txt) |
 
 **1분 시연 순서**  그림에서 ‘외부 PC → IGW → SG → Nginx’를 짚고, 외부 `curl -i`로 결과를 보여 준다. 이어 SG의 80/22 소스 차이, 장애 로그의 404→200, 종료 후 볼륨·VPC 조회 결과를 차례로 설명한다.

@@ -1,0 +1,24 @@
+Verified from the external Windows client at 2026-11-29 22:04:28 +09:00 (KST)
+DNS A: aws-ec2-lab-15-135-83-167.sslip.io -> 15.135.83.167
+GET https://aws-ec2-lab-15-135-83-167.sslip.io/ -> 200
+GET https://aws-ec2-lab-15-135-83-167.sslip.io/health
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 29 Nov 2026 13:04:26 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 3
+Last-Modified: Sun, 29 Nov 2026 10:41:55 GMT
+Connection: keep-alive
+ETag: "6b0c0173-3"
+Accept-Ranges: bytes
+
+OK
+
+Certificate presented on TCP 443. External HTTPS requests used default certificate and hostname verification.
+subject=CN = aws-ec2-lab-15-135-83-167.sslip.io
+issuer=C = US, O = Let's Encrypt, CN = YE1
+notBefore=Nov 29 12:00:07 2026 GMT
+notAfter=Feb 27 12:00:06 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:aws-ec2-lab-15-135-83-167.sslip.io
+SHA256 Fingerprint=8C:3C:92:E9:61:88:A1:C5:29:F4:D6:12:6D:B3:E4:FC:F1:41:57:90:55:EE:D0:EB:E1:9A:B2:B5:51:EB:5F:8E
