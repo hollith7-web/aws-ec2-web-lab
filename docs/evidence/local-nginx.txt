@@ -1,0 +1,17 @@
+Time (KST): 2026-11-29T17:08:50+09:00
+Environment: Windows, loopback only
+Server: nginx version: nginx/1.31.10
+Base URL: http://127.0.0.1:54641
+Before repair: GET / -> 200 OK (2400 bytes, matches web/index.html)
+Before repair: GET /health -> 404 Not Found
+After installing web/health: GET /health -> 200 OK
+Content-Type: text/plain; charset=utf-8
+Body bytes: b'OK\n'
+
+access.log
+127.0.0.1 - - [29/Nov/2026:17:08:51 +0900] "GET / HTTP/1.1" 200 2400 "-" "peer-web-local-check"
+127.0.0.1 - - [29/Nov/2026:17:08:51 +0900] "GET /health HTTP/1.1" 404 146 "-" "peer-web-local-check"
+127.0.0.1 - - [29/Nov/2026:17:08:51 +0900] "GET /health HTTP/1.1" 200 3 "-" "peer-web-local-check"
+
+error.log (health request)
+2026/11/29 17:08:51 [error] 3972#16992: *2 CreateFile() "<fixture>/html/health" failed (2: The system cannot find the file specified), client: 127.0.0.1, server: _, request: "GET /health HTTP/1.1", host: "127.0.0.1:54641"

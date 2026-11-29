@@ -1,0 +1,250 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadLabInventoryInSeoul",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeVpcs",
+        "ec2:DescribeImages",
+        "ec2:DescribeInstanceTypes",
+        "ec2:DescribeInstanceTypeOfferings",
+        "ec2:DescribeAvailabilityZones",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInstanceStatus",
+        "ec2:DescribeKeyPairs",
+        "ec2:DescribeVolumes",
+        "ec2:DescribeAddresses",
+        "ec2:DescribeInternetGateways",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNatGateways",
+        "ec2:DescribeSnapshots"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-northeast-2"
+        }
+      }
+    },
+    {
+      "Sid": "CreateTaggedLabResources",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateVpc",
+        "ec2:CreateSubnet",
+        "ec2:CreateInternetGateway",
+        "ec2:CreateRouteTable",
+        "ec2:CreateSecurityGroup",
+        "ec2:ImportKeyPair"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "UseLabVpcForChildren",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateSubnet",
+        "ec2:CreateRouteTable",
+        "ec2:CreateSecurityGroup"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "ConnectAndRemoveLabResources",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AttachInternetGateway",
+        "ec2:DetachInternetGateway",
+        "ec2:CreateRoute",
+        "ec2:DeleteRoute",
+        "ec2:AssociateRouteTable",
+        "ec2:DisassociateRouteTable",
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:TerminateInstances",
+        "ec2:DeleteVolume",
+        "ec2:DeleteInternetGateway",
+        "ec2:DeleteKeyPair",
+        "ec2:DeleteSubnet",
+        "ec2:DeleteRouteTable",
+        "ec2:DeleteVpc",
+        "ec2:DeleteSecurityGroup",
+        "ec2:GetConsoleOutput"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "TagIngressRuleAtCreation",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group-rule/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "LaunchAmazonOwnedImage",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2::image/ami-*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:Owner": "amazon"
+        }
+      }
+    },
+    {
+      "Sid": "UseLabNetworkAndKey",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "LaunchOnePermittedType",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "seoul-peer-web",
+          "ec2:InstanceType": "t3.micro",
+          "ec2:MetadataHttpTokens": "required"
+        }
+      }
+    },
+    {
+      "Sid": "CreateTaggedNetworkInterface",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:network-interface/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "seoul-peer-web"
+        }
+      }
+    },
+    {
+      "Sid": "UseSmallEncryptedRoot",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "seoul-peer-web",
+          "ec2:VolumeType": "gp3"
+        },
+        "NumericEquals": {
+          "ec2:VolumeSize": "8"
+        },
+        "Bool": {
+          "ec2:Encrypted": "true"
+        }
+      }
+    },
+    {
+      "Sid": "TagDuringCreationOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateTags"
+      ],
+      "Resource": [
+        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:security-group-rule/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:network-interface/*",
+        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:CreateAction": [
+            "CreateVpc",
+            "CreateSubnet",
+            "CreateInternetGateway",
+            "CreateRouteTable",
+            "CreateSecurityGroup",
+            "ImportKeyPair",
+            "AuthorizeSecurityGroupIngress",
+            "RunInstances"
+          ]
+        }
+      }
+    }
+  ]
+}

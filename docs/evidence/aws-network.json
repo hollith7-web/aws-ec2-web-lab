@@ -1,0 +1,62 @@
+{
+  "observedAt": "2026-11-29T16:49:44+09:00",
+  "region": "ap-northeast-2",
+  "iamUser": "peer-web-student",
+  "vpc": {
+    "id": "vpc-0fb5fe53fe46ffd35",
+    "cidr": "10.0.0.0/16",
+    "state": "available"
+  },
+  "subnet": {
+    "id": "subnet-044d4a4e33f657ec8",
+    "vpc": "vpc-0fb5fe53fe46ffd35",
+    "cidr": "10.0.1.0/24",
+    "az": "ap-northeast-2a"
+  },
+  "internetGateway": {
+    "id": "igw-081399732fdca95cd",
+    "attachments": [
+      {
+        "State": "available",
+        "VpcId": "vpc-0fb5fe53fe46ffd35"
+      }
+    ]
+  },
+  "routeTable": {
+    "id": "rtb-0f2ed86688e482952",
+    "associations": [
+      "subnet-044d4a4e33f657ec8"
+    ],
+    "routes": [
+      [
+        "10.0.0.0/16",
+        "local",
+        "active"
+      ],
+      [
+        "0.0.0.0/0",
+        "igw-081399732fdca95cd",
+        "active"
+      ]
+    ]
+  },
+  "securityGroup": {
+    "id": "sg-07d1a2f06f365439a",
+    "vpc": "vpc-0fb5fe53fe46ffd35",
+    "ingress": [
+      {
+        "protocol": "tcp",
+        "fromPort": 80,
+        "toPort": 80,
+        "source": "0.0.0.0/0"
+      },
+      {
+        "protocol": "tcp",
+        "fromPort": 22,
+        "toPort": 22,
+        "source": "[operator public IPv4]/32"
+      }
+    ]
+  },
+  "note": "Operator IPv4 masked. All resource IDs and route states are from EC2 Describe responses."
+}

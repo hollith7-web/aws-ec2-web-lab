@@ -1,0 +1,10 @@
+2026-11-29T08:20:33.343Z
+AWS VPC console | us-west-2 | Public Subnet 1
+      - heading "subnet-083b0a70a5694f7df / Public Subnet 1" [level=1]
+      - link "vpc-0074bb53edad6a4ad | Lab VPC":
+        - 'heading "라우팅 테이블: rtb-0cb0b8f70afbbaa3e / Public Route Table" [level=2]':
+            - row "10.10.0.0/16 local":
+            - row "0.0.0.0/0 igw-0b278257d4bfba0a6":
+
+Internet Gateways
+            - row "Lab Internet Gateway, Name 편집 igw-0b278257d4bfba0a6 Attached vpc-0074bb53edad6a4ad | Lab VPC [account]":

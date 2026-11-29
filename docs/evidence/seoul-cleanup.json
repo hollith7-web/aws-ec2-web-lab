@@ -1,0 +1,72 @@
+{
+  "observedAt": "2026-11-29T16:59:23+09:00",
+  "region": "ap-northeast-2",
+  "projectTag": "seoul-peer-web",
+  "scope": "Network rehearsal in original account; no EC2 launch",
+  "changes": [
+    {
+      "action": "delete-security-group",
+      "at": "2026-11-29T16:59:10+09:00"
+    },
+    {
+      "action": "disassociate-route-table",
+      "at": "2026-11-29T16:59:11+09:00"
+    },
+    {
+      "action": "delete-route-table",
+      "at": "2026-11-29T16:59:12+09:00"
+    },
+    {
+      "action": "delete-subnet",
+      "at": "2026-11-29T16:59:14+09:00"
+    },
+    {
+      "action": "detach-internet-gateway",
+      "at": "2026-11-29T16:59:15+09:00"
+    },
+    {
+      "action": "delete-internet-gateway",
+      "at": "2026-11-29T16:59:16+09:00"
+    },
+    {
+      "action": "delete-vpc",
+      "at": "2026-11-29T16:59:18+09:00"
+    },
+    {
+      "action": "delete-key-pair",
+      "at": "2026-11-29T16:59:19+09:00"
+    }
+  ],
+  "lookups": {
+    "vpc": {
+      "filter": "vpc-id",
+      "value": "vpc-0fb5fe53fe46ffd35",
+      "result": []
+    },
+    "subnet": {
+      "filter": "subnet-id",
+      "value": "subnet-044d4a4e33f657ec8",
+      "result": []
+    },
+    "routeTable": {
+      "filter": "route-table-id",
+      "value": "rtb-0f2ed86688e482952",
+      "result": []
+    },
+    "igw": {
+      "filter": "internet-gateway-id",
+      "value": "igw-081399732fdca95cd",
+      "result": []
+    },
+    "securityGroup": {
+      "filter": "group-id",
+      "value": "sg-07d1a2f06f365439a",
+      "result": []
+    },
+    "keyPair": {
+      "filter": "key-name",
+      "value": "peer-20261129074640-32178-key",
+      "result": []
+    }
+  }
+}

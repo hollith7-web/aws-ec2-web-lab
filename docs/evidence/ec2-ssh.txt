@@ -1,0 +1,57 @@
+ED25519 fingerprint matched EC2 system log: SHA256:EYV67zbAKgPgLfB3qusgDumObSj1bHGYQSxx2i2HLig
+EC2 verification UTC: 2026-11-29T08:34:33Z
+SSH login: ec2-user
+
+status: error
+Boot-time checks reported an error. Relevant log lines:
+localhost root -> 200
+curl: (28) Connection timed out after 15002 milliseconds
+outbound HTTPS -> 000
+instance-id: i-044f2c89a6c24358c
+placement/availability-zone: us-west-2a
+public-ipv4: 184.36.175.65
+active
+enabled
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                                         
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=4296,fd=8),("nginx",pid=4295,fd=8),("nginx",pid=4294,fd=8))
+GET http://localhost/ -> 200
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 29 Nov 2026 08:34:34 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 3
+Last-Modified: Sun, 29 Nov 2026 08:31:10 GMT
+Connection: keep-alive
+ETag: "6b0be2ce-3"
+Accept-Ranges: bytes
+
+OK
+nginx: [warn] could not build optimal types_hash, you should increase either types_hash_max_size: 1024 or types_hash_bucket_size: 64; ignoring types_hash_bucket_size
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+outbound GET https://example.com/ -> 000
+curl: (28) Connection timed out after 4002 milliseconds
+outbound GET https://aws.amazon.com/ -> 000
+curl: (28) Connection timed out after 4001 milliseconds
+outbound GET https://www.amazon.com/ -> 000
+curl: (28) Connection timed out after 4003 milliseconds
+
+Outbound diagnostic UTC: 2026-11-29T08:35:40Z
+default via 10.10.1.1 dev ens5 proto dhcp src 10.10.1.27 metric 512 
+104.20.23.154   STREAM example.com
+104.20.23.154   DGRAM  
+104.20.23.154   RAW    
+GET http://example.com/ -> 000 ()
+curl: (28) Connection timed out after 3002 milliseconds
+GET https://s3.us-west-2.amazonaws.com/ -> 307 (16.15.32.203)
+GET https://al2023-repos-us-west-2-de612dc2.s3.dualstack.us-west-2.amazonaws.com/ -> 403 (52.218.178.65)
+
+Repository URLs configured by Amazon Linux:
+mirrorlist=https://al2023-repos-$awsregion-de612dc2.s3$dualstack.$awsregion.$awsdomain/core/mirrors/$releasever/$basearch/$mirrorlist
+mirrorlist=https://al2023-repos-$awsregion-de612dc2.s3$dualstack.$awsregion.$awsdomain/core/mirrors/$releasever/SRPMS/$mirrorlist
+mirrorlist=https://al2023-repos-$awsregion-de612dc2.s3$dualstack.$awsregion.$awsdomain/core/mirrors/$releasever/debuginfo/$basearch/$mirrorlist
+
+AWS outbound checks UTC: 2026-11-29T08:36:49Z
+GET https://checkip.amazonaws.com/ -> 000 ()
+curl: (28) Connection timed out after 3001 milliseconds
+GET https://al2023-repos-us-west-2-de612dc2.s3.dualstack.us-west-2.amazonaws.com/core/mirrors/2023.12.20261127/x86_64/mirror.list -> 200 (16.15.40.133)

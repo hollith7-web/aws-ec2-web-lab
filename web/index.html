@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹 서버 실습 · 연결 확인</title>
+  <style>
+    :root { color-scheme: light; font-family: "Malgun Gothic", system-ui, sans-serif; color: #102c31; background: #f2f6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 660px); padding: clamp(28px,7vw,64px); background: white; border-top: 6px solid #087664; }
+    p { line-height: 1.75; word-break: keep-all; }
+    .region { font: 600 14px/1.6 ui-monospace, monospace; color: #39766b; }
+    h1 { margin: 26px 0 12px; font-size: clamp(28px,5vw,48px); letter-spacing: -.05em; }
+    button { padding: 12px 20px; background: #126052; color: white; font: inherit; border: 0; border-radius: 4px; cursor: pointer; }
+    a { display: inline-block; color: #126052; margin: 8px 14px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: #f1f6f4; font: 15px/1.7 ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="region">Nginx / HTTP</div>
+    <h1>웹 서버에 연결됐습니다.</h1>
+    <p>버튼을 누르면 이 브라우저가 서버에 <code>GET /health</code>를 요청합니다. 응답 코드와 본문을 확인하세요.</p>
+    <button id="check" type="button">외부 응답 확인</button>
+    <a href="/health">원문 열기</a>
+    <pre id="result" aria-live="polite">아직 요청하지 않았습니다.</pre>
+  </main>
+  <script>
+    const button = document.getElementById("check");
+    const result = document.getElementById("result");
+    button.addEventListener("click", async () => {
+      const url = new URL("/health", window.location.href);
+      const time = new Date().toISOString();
+      result.textContent = "요청 중…";
+      button.disabled = true;
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        const body = await response.text();
+        result.textContent = [time, "GET " + url.href, "HTTP " + response.status + " " + response.statusText, "", body].join("\n");
+      } catch (error) {
+        result.textContent = [time, "GET " + url.href, String(error)].join("\n");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
