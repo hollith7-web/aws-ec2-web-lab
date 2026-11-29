@@ -1,5 +1,18 @@
 # 장애 분석 보고서
 
+## 시드니 최종 배포에서 리전과 요청 태그에 따른 권한 거부
+
+| 단계 | 관찰과 조치 |
+|---|---|
+| 증상 | 같은 AWS Free 프로젝트의 소유자 세션에서 서울 `CreateVpc --dry-run`은 `UnauthorizedOperation`을 반환했다. 이후 시드니에서 제한 역할을 사용하니 프로젝트 태그 없는 VPC 생성 요청도 권한이 거부됐다. |
+| 가설 | 서울 실패에는 AWS Settings 프로젝트의 배정 리전이 관련되어 있고, 시드니의 제한 역할은 생성 요청의 `Project` 태그를 조건으로 검사한다. |
+| 검증 | 먼저 동일한 소유자 세션에서 리전만 바꿨다. 서울은 거부됐고, 프로젝트에 배정된 시드니에서는 `DryRunOperation`을 받았다. 이어 시드니의 동일한 제한 역할에서 `Project=sydney-peer-web`을 요청에 넣었을 때만 `DryRunOperation`이 반환됐다. S3 버킷 조회는 `AccessDenied`였다. |
+| 조치 | 시드니를 명시하고 태그를 생성 요청에 포함했다. 역할에는 필요한 EC2 호출을 열거한 인라인 정책만 사용했다. |
+| 결과 | 동일한 제한 역할로 시드니 VPC부터 EC2까지 생성했고, SSH와 내부 200, 아웃바운드 HTTPS 200, 외부 200/OK를 확인했다. |
+| 재발 방지 | 계정의 프로젝트 배정 리전, 호출자의 역할 ARN, 생성 요청에 들어간 태그를 실제 시작 전에 확인한다. 리전과 태그는 한 번에 하나씩 바꿔 거부 조건을 확인한다. |
+
+실제 권한 응답과 생성 결과는 서로 다른 기록을 대조한다. [IAM 검사 기록](evidence/sydney-iam.txt) · [시드니 인벤토리](evidence/sydney-inventory.txt) · [서버 내부 기록](evidence/sydney-host.txt) · [AWS 프로젝트 리전 규칙](https://docs.aws.amazon.com/accounts/latest/reference/project-regions.html)
+
 ## 오리건 실습에서 보안 그룹 생성이 거부된 사례
 
 | 단계 | 실제 관찰과 조치 |

@@ -15,7 +15,7 @@ for octet in "${octets[@]}"; do
     (( 10#$octet <= 255 )) || die 'Invalid IPv4 octet.'
 done
 command -v aws >/dev/null || die 'Install AWS CLI v2 first.'
-export AWS_REGION="${AWS_REGION:-ap-northeast-2}"
+export AWS_REGION="${AWS_REGION:-ap-southeast-2}"
 export AWS_DEFAULT_REGION="$AWS_REGION" AWS_PAGER=""
 call_aws() { MSYS2_ARG_CONV_EXCL='*' aws --region "$AWS_REGION" --output text "$@" | tr -d '\r'; }
 ec2() { call_aws ec2 "$@"; }
@@ -23,7 +23,7 @@ ec2() { call_aws ec2 "$@"; }
 caller=$(call_aws sts get-caller-identity --query Arn)
 [[ "$caller" == arn:aws:iam::*:user/* || "$caller" == arn:aws:sts::*:assumed-role/* ]] || die 'Use a dedicated IAM user or assumed role.'
 printf 'Caller: %s\nRegion: %s\nSSH: %s\n' "$caller" "$AWS_REGION" "$cidr"
-existing=$(ec2 describe-vpcs --filters Name=tag:Project,Values=seoul-peer-web --query 'Vpcs[].VpcId')
+existing=$(ec2 describe-vpcs --filters Name=tag:Project,Values=sydney-peer-web --query 'Vpcs[].VpcId')
 [[ -z "$existing" || "$existing" == None ]] || die "A tagged lab VPC already exists: $existing. Inspect its inventory before a new run."
 eligible=$(ec2 describe-instance-types --instance-types t3.micro --query 'InstanceTypes[0].FreeTierEligible')
 [[ "$eligible" == True || "$eligible" == true ]] || die 't3.micro is not marked Free Tier eligible in this region.'
@@ -44,18 +44,18 @@ state="$state_dir/state.env"
 : > "$state"
 record() { printf '%s=%q\n' "$1" "$2" >> "$state"; printf '%s = %s\n' "$1" "$2"; }
 run="peer-$(date -u +%Y%m%d%H%M%S)-$RANDOM"
-tags() { printf 'ResourceType=%s,Tags=[{Key=Project,Value=seoul-peer-web},{Key=Name,Value=%s-%s}]' "$1" "$run" "$2"; }
-trap 'echo "Stopped at line $LINENO. Keep $state and inspect Project=seoul-peer-web before retrying." >&2' ERR
+tags() { printf 'ResourceType=%s,Tags=[{Key=Project,Value=sydney-peer-web},{Key=Name,Value=%s-%s}]' "$1" "$run" "$2"; }
+trap 'echo "Stopped at line $LINENO. Keep $state and inspect Project=sydney-peer-web before retrying." >&2' ERR
 record REGION "$AWS_REGION"
 record RUN "$run"
 record AMI "$ami"
 record AZ "$az"
 record KEY_NAME "$run-key"
 
-vpc=$(ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications "$(tags vpc vpc)" --query Vpc.VpcId)
+vpc=$(ec2 create-vpc --cidr-block 10.81.0.0/16 --tag-specifications "$(tags vpc vpc)" --query Vpc.VpcId)
 record VPC_ID "$vpc"
 ec2 wait vpc-available --vpc-ids "$vpc"
-subnet=$(ec2 create-subnet --vpc-id "$vpc" --cidr-block 10.0.1.0/24 --availability-zone "$az" \
+subnet=$(ec2 create-subnet --vpc-id "$vpc" --cidr-block 10.81.1.0/24 --availability-zone "$az" \
     --tag-specifications "$(tags subnet public)" --query Subnet.SubnetId)
 record SUBNET_ID "$subnet"
 igw=$(ec2 create-internet-gateway --tag-specifications "$(tags internet-gateway igw)" --query InternetGateway.InternetGatewayId)

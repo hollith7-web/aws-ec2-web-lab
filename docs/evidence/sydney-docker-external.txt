@@ -1,0 +1,16 @@
+Time (KST): 2026-11-29 18:55:26 +0900
+External GET http://13.211.222.23/health
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 29 Nov 2026 09:55:26 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 3
+Last-Modified: Sun, 29 Nov 2026 09:48:59 GMT
+Connection: keep-alive
+ETag: "6b0bf50b-3"
+Accept-Ranges: bytes
+
+OK
+
+PASS: HTTP 200 / body matches web/health

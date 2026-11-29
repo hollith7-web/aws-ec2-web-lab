@@ -1,0 +1,7 @@
+EC2 console ED25519 fingerprint matched: SHA256:h7gY5CEioa6HIqdDy0XPAvdsp6B7zn9GRoxcgbSeUt0
+2026-11-29T09:49:49Z
+ec2-user
+ip-10-81-1-38.ap-southeast-2.compute.internal
+active
+localhost / -> 200
+outbound GET https://example.com/ -> 200

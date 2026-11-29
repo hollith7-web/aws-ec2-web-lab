@@ -1,0 +1,17 @@
+2026-11-29T09:55:25Z
+ec2-user
+Image digest: public.ecr.aws/nginx/nginx@sha256:195b362d559c7c636380009537deec6a7e8abaab08edc90ed22290791d32cf92
+NAMES        STATUS         PORTS
+peer-nginx   Up 4 seconds   0.0.0.0:80->80/tcp, :::80->80/tcp
+localhost / -> 200
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 29 Nov 2026 09:55:25 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 3
+Last-Modified: Sun, 29 Nov 2026 09:48:59 GMT
+Connection: keep-alive
+ETag: "6b0bf50b-3"
+Accept-Ranges: bytes
+
+OK

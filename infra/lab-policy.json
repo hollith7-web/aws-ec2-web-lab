@@ -2,7 +2,7 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "ReadLabInventoryInSeoul",
+      "Sid": "ReadLabInventoryInSydney",
       "Effect": "Allow",
       "Action": [
         "ec2:DescribeVpcs",
@@ -28,7 +28,7 @@
       "Resource": "*",
       "Condition": {
         "StringEquals": {
-          "aws:RequestedRegion": "ap-northeast-2"
+          "aws:RequestedRegion": "ap-southeast-2"
         }
       }
     },
@@ -44,16 +44,16 @@
         "ec2:ImportKeyPair"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:key-pair/*"
       ],
       "Condition": {
         "StringEquals": {
-          "aws:RequestTag/Project": "seoul-peer-web"
+          "aws:RequestTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -66,11 +66,11 @@
         "ec2:CreateSecurityGroup"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:vpc/*"
       ],
       "Condition": {
         "StringEquals": {
-          "ec2:ResourceTag/Project": "seoul-peer-web"
+          "ec2:ResourceTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -97,18 +97,18 @@
         "ec2:GetConsoleOutput"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:key-pair/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:instance/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:volume/*"
       ],
       "Condition": {
         "StringEquals": {
-          "ec2:ResourceTag/Project": "seoul-peer-web"
+          "ec2:ResourceTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -119,11 +119,11 @@
         "ec2:AuthorizeSecurityGroupIngress"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group-rule/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group-rule/*"
       ],
       "Condition": {
         "StringEquals": {
-          "aws:RequestTag/Project": "seoul-peer-web"
+          "aws:RequestTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -134,7 +134,7 @@
         "ec2:RunInstances"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2::image/ami-*"
+        "arn:aws:ec2:ap-southeast-2::image/ami-*"
       ],
       "Condition": {
         "StringEquals": {
@@ -149,13 +149,13 @@
         "ec2:RunInstances"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:key-pair/*"
       ],
       "Condition": {
         "StringEquals": {
-          "ec2:ResourceTag/Project": "seoul-peer-web"
+          "ec2:ResourceTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -166,11 +166,11 @@
         "ec2:RunInstances"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:instance/*"
       ],
       "Condition": {
         "StringEquals": {
-          "aws:RequestTag/Project": "seoul-peer-web",
+          "aws:RequestTag/Project": "sydney-peer-web",
           "ec2:InstanceType": "t3.micro",
           "ec2:MetadataHttpTokens": "required"
         }
@@ -183,11 +183,11 @@
         "ec2:RunInstances"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:network-interface/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:network-interface/*"
       ],
       "Condition": {
         "StringEquals": {
-          "aws:RequestTag/Project": "seoul-peer-web"
+          "aws:RequestTag/Project": "sydney-peer-web"
         }
       }
     },
@@ -198,11 +198,11 @@
         "ec2:RunInstances"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:volume/*"
       ],
       "Condition": {
         "StringEquals": {
-          "aws:RequestTag/Project": "seoul-peer-web",
+          "aws:RequestTag/Project": "sydney-peer-web",
           "ec2:VolumeType": "gp3"
         },
         "NumericEquals": {
@@ -220,16 +220,16 @@
         "ec2:CreateTags"
       ],
       "Resource": [
-        "arn:aws:ec2:ap-northeast-2:111122223333:vpc/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:subnet/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:internet-gateway/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:route-table/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:key-pair/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:security-group-rule/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:instance/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:network-interface/*",
-        "arn:aws:ec2:ap-northeast-2:111122223333:volume/*"
+        "arn:aws:ec2:ap-southeast-2:111122223333:vpc/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:subnet/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:internet-gateway/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:route-table/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:key-pair/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:security-group-rule/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:instance/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:network-interface/*",
+        "arn:aws:ec2:ap-southeast-2:111122223333:volume/*"
       ],
       "Condition": {
         "StringEquals": {

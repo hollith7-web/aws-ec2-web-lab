@@ -1,0 +1,15 @@
+Project Free plan observed before provisioning: remaining credit US$100.00, displayed month-to-date US$0.00.
+Project-assigned region: ap-southeast-2.
+AccountFullAccessRole permission probe: ap-southeast-2 DryRunOperation; ap-northeast-2 UnauthorizedOperation.
+Scoped role evidence:
+2026-11-29T09:50:04Z
+Attached managed policies: []
+Inline policies: ["Ec2PeerWebLab"]
+assumed-role/PeerSydneyWebLab/peer-web
+tagged CreateVpc: DryRunOperation
+untagged CreateVpc: UnauthorizedOperation
+S3 bucket listing: AccessDenied
+
+Seoul EC2 API response (account details redacted):
+aws: [ERROR]: An error occurred (UnauthorizedOperation) when calling the CreateVpc operation: You are not authorized to perform this operation. User: arn:aws:sts::[account]:assumed-role/AccountFullAccessRole/[session] is not authorized to perform: ec2:CreateVpc on resource: arn:aws:ec2:ap-northeast-2:[account]:vpc/* with an explicit deny
+in a service control policy: arn:aws:organizations::[account]:policy/[organization]/service_control_policy/[policy].

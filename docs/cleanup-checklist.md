@@ -1,5 +1,21 @@
 # 실습 리소스 정리 기록
 
+## 시드니 최종 실행
+
+2026년 11월 29일 시드니(`ap-southeast-2`) 프로젝트에서 직접 만든 리소스다. 외부 접속과 Docker 검증 결과를 보존한 뒤 동일한 배포 역할로 종료·삭제하고, 리소스 ID 필터로 다시 조회했다. [삭제 전 AWS 조회](evidence/sydney-inventory.txt) · [종료·삭제 결과](evidence/sydney-cleanup.txt)
+
+| 과제 확인 항목 | 실제 대상과 확인 결과 |
+|---|---|
+| EC2 | `i-0e26dfd8570b69b50` 상태 `terminated` |
+| 루트 EBS | `vol-057d6de81bb9034c0` ID 조회 `[]`. 암호화 8 GiB gp3, 시작 시 종료 시 삭제 설정 |
+| EIP | 외부 검증 주소 `13.211.222.23`의 Elastic IP 조회 `[]`. 실행에서 사용한 주소는 자동 할당 퍼블릭 IPv4 |
+| IGW | `igw-0b47c63ab6d823e1b` 분리·삭제 후 ID 조회 `[]` |
+| VPC | `vpc-024323ab1a74ec140` 삭제 후 ID 조회 `[]` |
+| 네트워크·키페어 | 실습 서브넷·경로표·SG·키페어 ID 또는 이름 조회 `[]`. 생성하지 않은 NAT Gateway는 실습 VPC 필터의 결과가 `[]` |
+| IAM | 배포용 `PeerSydneyWebLab`의 인라인 정책을 지우고 역할을 삭제한 뒤 역할 조회 오류 `NoSuchEntity` 확인 |
+
+EC2, EBS, 퍼블릭 IPv4는 Free 플랜에서 사용 가능한 자원으로 골랐다. 시작 전 잔액은 US$100이었다. 지연 반영되는 최종 크레딧 차감액은 자원 삭제 조회로 확정할 수 없다. [계정과 역할 사전 검증](evidence/sydney-iam.txt) · [AWS Free 플랜 안내](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)
+
 ## 오리건 실제 배포
 
 2026년 11월 29일 17:37~17:39 KST에 AWS Skill Builder 임시 계정의 자원을 정리했다. 인스턴스 종료 전 볼륨 ID와 **종료 시 삭제** 설정을 기록한 뒤 인스턴스를 종료하고 해당 ID로 조회했다. [삭제 전 EBS](evidence/oregon-storage.txt) · [종료·삭제 후 콘솔 기록](evidence/oregon-cleanup.txt)
@@ -52,7 +68,7 @@ aws ec2 terminate-instances --instance-ids "$INSTANCE_ID"
 aws ec2 wait instance-terminated --instance-ids "$INSTANCE_ID"
 aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[].Instances[].[InstanceId,State.Name]'
 aws ec2 describe-volumes --filters "Name=volume-id,Values=$VOLUME_ID" --query 'Volumes[].[VolumeId,State]'
-aws ec2 describe-volumes --filters Name=tag:Project,Values=seoul-peer-web --query 'Volumes[].[VolumeId,State]'
+aws ec2 describe-volumes --filters Name=tag:Project,Values=sydney-peer-web --query 'Volumes[].[VolumeId,State]'
 ```
 
 2. 루트 볼륨 삭제는 비동기다. 위 조회에서 잠시 보이면 다시 확인한다. 직접 추가한 실습 볼륨만 `available`·ID·태그를 확인한 뒤 `aws ec2 delete-volume --volume-id 실제vol-ID`로 정리한다. 선택 서비스가 있으면 해당 리소스와 ENI가 먼저 사라져야 VPC를 지울 수 있다. EIP 연결 해제만 하면 할당은 남는다. 기본 스크립트에는 EIP 할당 요청이 없다.
@@ -71,7 +87,7 @@ aws ec2 delete-vpc --vpc-id "$VPC_ID"
 aws ec2 delete-key-pair --key-name "$KEY_NAME"
 ```
 
-4. 마지막에 서울 리전에서 다시 조회한다. 삭제된 자원은 필터 조회에서 `[]`가 된다. 권한 오류나 리전 오류는 삭제 증거로 기록할 수 없다.
+4. 마지막에 실행한 리전에서 다시 조회한다. 삭제된 자원은 필터 조회에서 `[]`가 된다. 권한 오류나 리전 오류는 삭제 증거로 기록할 수 없다.
 
 ```bash
 date -Is

@@ -1,0 +1,10 @@
+BEGIN_SYDNEY_INVENTORY 2026-11-29T09:47:19Z Role: assumed-role/PeerSydneyWebLab/peer-web
+VPC: [ "vpc-024323ab1a74ec140", "10.81.0.0/16", "available" ]
+Subnet: [ "subnet-07dbcddf597486216", "vpc-024323ab1a74ec140", "10.81.1.0/24", "ap-southeast-2a" ]
+IGW: [ "igw-0b47c63ab6d823e1b", [ { "State": "available", "VpcId": "vpc-024323ab1a74ec140" } ] ]
+Routes: { "Id": "rtb-06754bfc7bd59c7a8", "Subnet": [ "subnet-07dbcddf597486216" ], "Routes": [ [ "10.81.0.0/16", "local", "active" ], [ "0.0.0.0/0", "igw-0b47c63ab6d823e1b", "active" ] ] }
+Ingress: [ [ "sg-07e2dc109ad62c6b1", "tcp", 22, 22, "[personal IPv4]/32" ], [ "sg-07e2dc109ad62c6b1", "tcp", 80, 80, "0.0.0.0/0" ] ]
+Instance: { "Id": "i-0e26dfd8570b69b50", "Type": "t3.micro", "AMI": "ami-0df4a32278e014e45", "PublicIPv4": "13.211.222.23", "Subnet": "subnet-07dbcddf597486216", "VPC": "vpc-024323ab1a74ec140", "Groups": [ "sg-07e2dc109ad62c6b1" ], "IMDS": "required", "State": "running", "Volumes": [ { "AttachTime": "2026-11-29T09:46:38+00:00", "DeleteOnTermination": true, "Status": "attached", "VolumeId": "vol-057d6de81bb9034c0", "EbsCardIndex": 0 } ] }
+Volume: ["vol-057d6de81bb9034c0", 8, "gp3", true ]
+Elastic IPs for instance: []
+END_SYDNEY_INVENTORY
