@@ -1,6 +1,13 @@
 # 동료평가 질답표 · AWS를 처음 배우는 사람용
 
-이 문서는 **2026년 11월 29일 시드니(`ap-southeast-2`)에서 직접 구축한 최종 실행**을 기준으로 한다. 평가표의 항목 1~5를 순서대로 설명한다. 시간이 짧다면 각 문항의 **말로 답하기**를 먼저 읽고, 이어진 링크에서 실제 증빙을 보여 주면 된다. [과제 README](../README.md)
+평가자가 물어보면 각 문항의 **말로 답하기**를 먼저 짧게 말하고, **보여 줄 곳**에서 그 답을 뒷받침하는 화면이나 로그를 가리킨다. 이유를 더 물으면 **쉽게 이해하기**를 바탕으로 설명한다. [과제 README](../README.md)
+
+| 어느 서버인가? | 어디까지 검증했나? |
+|---|---|
+| 최초 시드니 제출용 EC2 | 외부 HTTP, SSH, 최소 권한 IAM, Docker를 검증했다. 종료 및 리소스 정리 결과를 저장했다. |
+| 별도 하루 시연용 EC2 | 실시간 웹·SSH 시연, #16 응답시간·CPU·네트워크 측정, 무료 서브도메인과 HTTPS를 검증했다. 시연 인스턴스는 2026년 11월 30일 19:39:52 KST 자동 종료가 예정돼 있었다. |
+
+**발표 순서**  ① EC2 요약에서 상태와 퍼블릭 IP → ② VPC 리소스 맵에서 서브넷·라우팅·IGW → ③ 보안 그룹에서 포트와 출발지 → ④ SSH와 외부 응답 → ⑤ IAM과 정리 증빙 → ⑥ #16 및 보너스. 시연 서버 운영 중에는 AWS 콘솔과 HTTPS 화면을 사용하고, 종료 뒤에는 아래 증빙을 연다. [구성도](architecture.png) · [최초 실행과 정리](sydney-run.md) · [시연 HTTPS 기록](evidence/sydney-demo-https.txt)
 
 ## 0. 전체 흐름부터 이해하기
 
@@ -25,7 +32,7 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 | SG와 IAM | 보안 그룹(SG)은 서버의 네트워크 연결 규칙이다. IAM은 AWS에 로그인한 사용자나 역할이 어떤 AWS 작업을 실행할 수 있는지 정한다. | SG에서 HTTP·SSH 출발지를 제한했고, IAM 역할 `PeerSydneyWebLab`로 구성 작업을 수행 |
 | GET, `/health`, `200 OK` | GET은 내용을 가져오는 HTTP 요청 방식이다. `/health`는 서버의 응답을 확인하기 위해 만든 경로다. `200 OK`는 요청이 성공했다는 HTTP 상태다. | 외부 PC에서 `GET /health`를 보내 상태 200과 본문 `OK`를 함께 확인 |
 
-구축 당시와 평가하는 지금을 구분한다. 서버 공개와 SSH 테스트는 **종료 전**에 했다. 평가 자리에서는 당시 퍼블릭 IP, 응답 화면, 서버 로그, 정리 기록을 열면 된다. 평가표 원문의 서울 조건과 실제 실행의 시드니 리전 차이는 README에 명시했다. [아키텍처](architecture.png) · [시드니 네트워크 조회](evidence/sydney-inventory.txt) · [리전 권한 기록](evidence/sydney-iam.txt)
+위 주소와 경로는 최초 제출용 EC2 기준이다. 이 서버의 공개 접속과 SSH 테스트는 종료 전에 했다. 평가에서는 당시 퍼블릭 IP, 응답 화면, 서버 로그, 정리 기록을 열면 된다. 평가표 원문의 서울 조건과 실제 실행의 시드니 리전 차이는 README에 기록했다. [아키텍처](architecture.png) · [시드니 네트워크 조회](evidence/sydney-inventory.txt) · [리전 권한 기록](evidence/sydney-iam.txt)
 
 ## 항목 1 · 실제로 구축하고 검증했는가?
 
@@ -47,7 +54,20 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 > 실습 PC에서 `ec2-user`로 SSH에 접속했습니다. Nginx가 `active`였고, EC2 안에서 `http://localhost/`가 200을 반환했습니다. 서버에서 `https://example.com/`에도 접속해 200을 확인했습니다.
 
-**보여 줄 곳**  `ec2-user`, `active`, `localhost / -> 200`, `outbound GET https://example.com/ -> 200` 네 줄이다. [SSH·서버 내부 결과](evidence/sydney-host.txt)
+**보여 줄 곳**  SSH로 접속한 뒤 아래 명령을 한 줄씩 실행한다. 로그로 설명할 때는 `ec2-user`, `active`, `localhost / -> 200`, `outbound GET https://example.com/ -> 200`을 차례로 짚는다. [SSH·서버 내부 결과](evidence/sydney-host.txt)
+
+```bash
+whoami
+systemctl is-active nginx
+curl -i http://localhost/
+curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' https://example.com/
+```
+
+| 어디서 무엇을 실행하나? | 이 결과로 무엇을 알 수 있나? |
+|---|---|
+| SSH로 들어간 EC2에서 `curl -i http://localhost/` | EC2가 자기 자신의 웹 서버에 요청했고 Nginx가 응답했다. |
+| 같은 EC2에서 `curl`로 `https://example.com/` 요청 | EC2가 인터넷의 다른 서버로 HTTPS 연결을 시작할 수 있다. |
+| 내 PC의 PowerShell에서 `curl.exe -i`로 공개 `/health` 요청 | 외부 PC에서 인터넷을 거쳐 내 웹 서버에 도달했다. |
 
 ### 1-3. 보안 그룹 인바운드에 필요한 포트만 있고 SSH는 특정 IP로 제한했는가?
 
@@ -57,7 +77,16 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 > EC2에 실제 연결된 보안 그룹의 인바운드는 두 줄입니다. HTTP 80은 모든 IPv4의 웹 요청을 받도록 했고, SSH 22는 실습 PC의 공인 IPv4 한 개를 `/32`로 지정했습니다. SSH 접속에는 해당 출발지 조건에 더해 서버에 등록된 공개 키와 짝이 맞는 개인 키가 필요합니다.
 
-**보여 줄 곳**  `Ingress`에서 `80, 80, "0.0.0.0/0"`와 `22, 22, "[personal IPv4]/32"`를 짚는다. `Instance`의 보안 그룹 ID와도 일치해야 한다. [실제 SG 규칙](evidence/sydney-inventory.txt)
+**보여 줄 곳**  콘솔에서 **EC2 → 인스턴스 → 시연 인스턴스 → 보안 → 연결된 보안 그룹 → 인바운드 규칙**을 연다. 최초 제출 로그의 `Ingress`에는 80·22가 있고, HTTPS를 붙인 시연 보안 그룹에는 443이 한 줄 더 있다. [실제 SG 규칙](evidence/sydney-inventory.txt) · [HTTPS 구성과 증빙](../README.md#보너스-1--https-적용)
+
+| 포트 | 최초 제출 EC2 | 별도 시연 EC2 | 출발지 |
+|---|---|---|---|
+| TCP 22 | SSH | SSH | 실습 PC의 공인 IPv4 한 개(`/32`) |
+| TCP 80 | HTTP | HTTP | 모든 IPv4(`0.0.0.0/0`) |
+| TCP 443 | 별도 허용 규칙 없음 | HTTPS | 시연 EC2에서 모든 IPv4 |
+| TCP 8080 | 허용 규칙 없음 | 허용 규칙 없음 | 외부에서 새 연결을 허용하지 않음 |
+
+**꼬리 질문 · 미허용 포트는 어디에 추가하나요?**  보안 그룹의 인바운드에는 허용할 연결만 적는다. 예를 들어 현재 8080을 사용하는 공개 서비스가 없으므로 8080은 추가하지 않는다. Wi‑Fi가 바뀌면 SSH에 사용하는 공인 IPv4도 달라질 수 있다. PowerShell의 `curl.exe -4 https://checkip.amazonaws.com` 결과와 SSH 규칙의 `/32` 주소를 대조하면 된다.
 
 ### 1-4. 외부 접속을 A 또는 B 중 무엇으로 검증했는가?
 
@@ -106,11 +135,11 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 ### 2-2. 보안 그룹 규칙을 어떤 기준으로 줄였는가?
 
-**쉽게 이해하기**  먼저 누가 어떤 일로 접속해야 하는지 적어 본다. 방문자는 웹만 보고 실습자는 서버를 관리한다. 그래서 웹 규칙은 여럿이 사용하고 SSH 규칙은 담당자 PC 하나만 사용하게 했다. 이 과제는 HTTPS나 데이터베이스 서비스를 구성하지 않아 그 포트를 인바운드에 추가할 이유가 없었다.
+**쉽게 이해하기**  먼저 누가 어떤 일로 접속해야 하는지 적어 본다. 방문자는 웹만 보고 실습자는 서버를 관리한다. 그래서 웹 포트는 누구나 사용할 수 있고 SSH는 담당자 PC 한 곳만 사용할 수 있게 했다. 최초 제출에는 HTTP 80과 SSH 22를 열었고, HTTPS를 적용한 시연 서버에만 443을 추가했다. 데이터베이스나 내부 앱용 포트는 공개할 필요가 없었다.
 
 **말로 답하기**
 
-> 사용자 기능에 필요한 HTTP 80과 운영에 필요한 SSH 22만 열었습니다. 방문자용 HTTP는 누구나 접속할 수 있게 하고, 서버 관리용 SSH는 현재 실습 PC의 공인 IPv4 한 곳으로 줄였습니다. 마지막에 실제 인스턴스에 붙은 그룹의 규칙을 대조했습니다.
+> 최초 제출에서는 HTTP 80과 SSH 22가 필요했습니다. 시연 서버는 HTTPS 443도 받습니다. 웹 접속은 누구나 할 수 있게 열고, 서버 관리용 SSH는 실습 PC의 공인 IPv4 한 곳으로 제한했습니다. 실제 인스턴스에 붙은 그룹에서 확인했습니다.
 
 [보안 그룹 증빙](evidence/sydney-inventory.txt)
 
@@ -156,6 +185,18 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 **왜 제한하나?**  과제 외 자원에 손대는 실수와 계정이 노출됐을 때의 피해 범위를 줄일 수 있다. [실제 역할 검사](evidence/sydney-iam.txt) · [정책 템플릿](../infra/lab-policy.json)
 
+#### IAM 콘솔에서 무엇을 보여 주나요?
+
+1. AWS 콘솔 검색에서 **IAM → 액세스 관리 → 역할 → `PeerSydneyWebDemo`**를 연다. 이 역할은 별도 시연용이다. 최초 제출용 `PeerSydneyWebLab`과 `Ec2PeerWebLab` 정책은 자원 정리 뒤 삭제했다. 최초 제출의 실제 시험 결과는 아래 저장 로그에서 확인한다.
+2. 시연 역할 상세의 **신뢰 관계(Trust relationships)**에서 `AccountFullAccessRole`과 `sts:AssumeRole`을 가리킨다. 이 화면은 **누가 이 역할을 맡을 수 있는지** 보여 준다. 최초 제출용 역할도 프로젝트 소유자 역할이 맡도록 구성했다.
+3. **권한(Permissions) → `Ec2PeerWebDemo` 왼쪽 화살표**를 누르면 편집 없이 정책 JSON을 볼 수 있다. `Action`은 AWS 작업, `Resource`는 작업 대상, `Condition`은 작업이 지켜야 할 조건이다. 시연 정책에서 `aws:RequestedRegion`의 `ap-southeast-2`, `aws:RequestTag/Project`의 `sydney-peer-web`, `ec2:InstanceType`의 `t3.micro`를 예로 보여 준다.
+4. 검증 로그의 세 줄을 가리킨다. 태그가 있는 시드니 VPC 생성 권한 검사는 `DryRunOperation`, 태그가 빠진 요청은 `UnauthorizedOperation`, S3 버킷 조회는 `AccessDenied`였다. `DryRunOperation`은 이 검사에서 권한이 있다는 응답이며 실제 VPC를 만들지는 않는다.
+5. EC2 상세의 **IAM 역할**이 비어 있는 이유도 설명할 수 있다. 배포 역할은 실습자가 콘솔이나 CLI에서 AWS 자원을 관리할 때 사용했다. EC2에서 동작하는 Nginx는 정적 파일만 제공하므로 자체 AWS 역할이 필요 없었다.
+
+> 신뢰 관계에서는 누가 역할을 맡을 수 있는지 정했고, 권한 정책에서는 역할이 할 수 있는 작업을 제한했습니다. 최초 배포 때 이 역할을 맡아 AWS 작업을 했고, 허용과 거부 요청을 각각 시험한 뒤 로그를 저장했습니다.
+
+[역할 준비와 적용 절차](sydney-run.md#2-배포-전용-iam-역할-준비) · [정책 JSON](../infra/lab-policy.json) · [허용·거부 증빙](evidence/sydney-iam.txt) · [역할 정리 절차](sydney-run.md#5-리소스-정리)
+
 ### 3-3. SSH나 DB 포트를 모든 IPv4에 열면 왜 위험하고, 어떻게 줄이는가?
 
 **쉽게 이해하기**  SSH는 서버의 명령창에 접근하는 관리 통로다. DB는 데이터베이스로, 애플리케이션의 데이터를 읽고 쓴다. 이 포트를 누구나 연결할 수 있게 하면 외부에서 접속 대상이 있는지 찾아보거나 로그인을 반복 시도할 수 있는 범위가 커진다.
@@ -180,6 +221,12 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 확장성과 비용을 검토할 때는 [동료평가 #16 보완 리포트](item16-scaling-and-cost.md)의 구간별 측정값, ALB 도입 조건, Cost Explorer CSV를 함께 본다.
 
+**#16을 30초로 설명하면**
+
+> EC2 한 대에 요청을 늘려 보고 140건 모두에서 200과 `OK`를 확인했습니다. p95는 응답의 약 95%가 그 시간 안에 끝났다는 뜻인데, 평상시 약 713ms에서 요청 증가 구간 약 722ms가 됐습니다. CPU는 0.68%에서 0.97%, 초당 네트워크 송수신량은 약 4배로 늘었습니다. 짧은 검사에서는 계속되는 포화가 보이지 않았고, ALB는 두 대가 필요해질 때의 도입 계획을 문서화했습니다.
+
+**비용 화면에서 짚을 숫자**  당시 Cost Explorer CSV에 표시된 값은 **$0.00**이다. 공개 단가로 별도 계산한 24시간 추정치는 **시연 한 대 $0.46**, **EC2 두 대와 ALB 예시 $1.72**다. 추정치에는 크레딧이나 세금 등이 반영되지 않았다. [#16 측정표와 비용 계산](item16-scaling-and-cost.md) · [조회 당시 AWS CSV](evidence/item16-aws-cost-explorer.csv)
+
 ### 4-1. 외부에서 사이트에 접속이 안 되면 무엇부터 확인하는가?
 
 **쉽게 이해하기**  브라우저에 페이지가 뜨지 않는 증상 하나에도 길, 허용 규칙, 주소, 서버 프로그램 등 여러 원인이 있다. 다음 순서로 확인하면 어디서 끊겼는지 좁힐 수 있다.
@@ -187,7 +234,7 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 | 순서 | 쉬운 질문 | 어디를 볼까? |
 |---|---|---|
 | 1. 경로 | EC2가 속한 서브넷에서 인터넷으로 갈 길이 있는가? | 해당 서브넷의 경로표에 `0.0.0.0/0 → IGW`가 있고, IGW가 같은 VPC에 연결돼 있는지 본다. |
-| 2. 허용 규칙 | 방문자의 80번 요청이 실제 EC2까지 허용되는가? | EC2에 붙은 SG의 인바운드 TCP 80과 출발지를 확인한다. 서브넷에 사용자 지정 NACL이 있다면 요청 및 응답 방향도 확인한다. |
+| 2. 허용 규칙 | 방문자가 쓰는 포트가 실제 EC2까지 허용되는가? | EC2에 붙은 SG에서 HTTP는 TCP 80, HTTPS는 TCP 443과 출발지를 확인한다. 서브넷에 사용자 지정 NACL이 있다면 요청 및 응답 방향도 확인한다. |
 | 3. 주소 | 방문자가 올바른 상대에게 요청하는가? | 현재 EC2 퍼블릭 IP와 URL을 대조한다. DNS는 이름을 IP로 해석하는 기능이다. 이름으로 실패하면 이름이 올바른 주소를 가리키는지 본다. |
 | 4. 웹 서버 | 도착한 요청을 Nginx가 받아 처리하는가? | `systemctl status nginx` 또는 Docker 전환 후 `docker ps`로 실행 상태를 보고, `localhost`와 Nginx 로그를 확인한다. |
 
@@ -235,19 +282,36 @@ Nginx 응답 → 서브넷 경로표의 기본 경로 → IGW → 외부 PC
 
 ## 항목 5 · 보너스는 무엇을 했는가?
 
-### Docker에서 실행했다는 것을 어떻게 보여 주는가?
+### 5-1. 우리 웹사이트에 HTTPS를 어떻게 적용했나요?
+
+**쉽게 이해하기**  DNS는 사이트 이름을 IP 주소로 바꿔 준다. TLS 인증서는 브라우저가 접속한 사이트의 이름을 확인하고 암호화 연결을 만드는 데 쓰인다. 이 시연에서는 무료 `sslip.io` 서브도메인으로 시연 EC2를 찾고, Certbot으로 Let’s Encrypt 인증서를 발급받았다.
+
+1. `aws-ec2-lab-15-135-83-167.sslip.io`가 시연 EC2의 퍼블릭 IPv4를 반환하는지 확인했다.
+2. Certbot이 Nginx의 HTTP 웹 경로에 확인용 파일을 두고, Let’s Encrypt가 그 파일을 읽어 서버 제어 여부를 확인했다. 이 방식이 HTTP-01이다.
+3. Nginx에 발급받은 인증서와 키를 연결하고 시연 보안 그룹에서 TCP 443을 허용했다.
+4. 외부 PC에서 인증서 검증을 켜고 HTTPS로 홈페이지와 `/health`에 접속했다. 둘 다 200이었고 `/health`에서 `OK`를 받았다.
+
+**말로 답하기**
+
+> 무료 서브도메인이 시연 EC2를 가리키게 한 뒤, Let’s Encrypt 인증서를 Nginx에 적용했습니다. 보안 그룹에서 443번을 허용하고, 외부 PC에서 인증서 검증과 HTTPS `/health`의 `200 OK`를 확인했습니다.
+
+**보여 줄 곳**  시연 중에는 HTTPS 주소의 홈페이지와 `/health`를 차례로 보여 준다. 저장 로그에서는 `DNS A`, 두 요청의 `200`, `/health`의 `OK`, 인증서의 `issuer`와 `Subject Alternative Name`을 가리킨다. EC2 안에서 `example.com`을 호출하는 검사는 아웃바운드이고, 여기서는 외부 PC가 **우리 사이트**의 HTTPS에 접속한다. [HTTPS 검증 로그](evidence/sydney-demo-https.txt)
+
+### 5-2. Docker에서 실행했다는 것을 어떻게 보여 주는가?
 
 **쉽게 이해하기**  Docker는 프로그램을 실행 환경과 함께 **컨테이너**라는 독립된 실행 단위로 띄우는 도구다. 이 과제에서는 EC2에 Nginx를 직접 설치해 먼저 필수 검증을 마친 뒤, 같은 EC2에서 Nginx를 컨테이너로 실행했다. 컨테이너 이미지는 프로그램을 띄울 때 쓰는 묶음이다. 호스트와 컨테이너의 `80:80`은 **EC2의 80번으로 들어온 요청을 컨테이너의 80번으로 보낸다**는 뜻이다.
 
 **말로 답하기**
 
-> 같은 EC2에서 공식 Nginx Alpine 이미지로 `peer-nginx` 컨테이너를 실행했습니다. `docker ps`에서 Up 상태와 80번 포트 매핑을 확인했고, EC2 내부의 `localhost/`가 200, 외부 `/health`가 200과 `OK`를 반환했습니다. HTTPS 보너스는 이번에 수행하지 않았습니다.
+> 최초 제출에 사용한 EC2에서 Nginx를 컨테이너로 전환했습니다. 공식 Nginx Alpine 이미지로 `peer-nginx`를 실행했고, `docker ps`에서 Up 상태와 80번 포트 매핑을 확인했습니다. EC2 내부의 `localhost/`는 200, 외부 `/health`는 200과 `OK`를 반환했습니다.
 
 **보여 줄 곳**  첫 화면에서는 `peer-nginx`, `Up`, `0.0.0.0:80->80/tcp`, `localhost / -> 200`을 가리킨다. 두 번째 화면에서는 외부 URL과 200, `OK`를 가리킨다. [Docker 실행 화면](evidence/sydney-docker.jpg) · [Docker 외부 응답 화면](evidence/sydney-docker-health.jpg) · [사용 이미지 해시와 실행 기록](evidence/sydney-docker.txt)
 
+**꼬리 질문 · 어떤 이미지로 어떻게 실행했나요?**  공식 Nginx Alpine 이미지는 `public.ecr.aws/nginx/nginx`에서 받았고, 실제 실행에는 `@sha256:…`으로 버전을 고정했다. 실행 스크립트가 `docker run`으로 컨테이너를 시작하고 호스트 80번을 컨테이너 80번에 연결했다. [실행 스크립트](../web/install-docker.sh) · [실행 이미지의 정확한 해시](evidence/sydney-docker.txt)
+
 ## 평가 직전 1분 연습
 
-> 시드니 Free 계정에서 VPC와 퍼블릭 서브넷, IGW, 경로표를 직접 만들고 같은 VPC에 EC2 한 대를 띄웠습니다. 외부 방문은 HTTP 80번으로 열고 SSH 22번은 실습 PC 한 곳으로 제한했습니다. SSH로 접속해 Nginx를 확인했고, 외부 PC에서 B 방식으로 `/health`를 호출해 200과 `OK`를 받았습니다. 같은 서버에서 Docker로도 검증했습니다. 증빙을 저장한 뒤 인스턴스와 볼륨, IGW, VPC를 정리하고 별도 EIP가 없는지도 조회했습니다.
+> 시드니에서 VPC와 퍼블릭 서브넷, 인터넷 게이트웨이, 경로표를 만들고 EC2 한 대를 배포했습니다. SSH 22번은 실습 PC 한 곳으로 제한했고, 외부 PC에서 HTTP `/health`를 호출해 200과 `OK`를 확인했습니다. 배포용 IAM 역할의 허용·거부 결과와 Docker 실행 증빙을 남기고 최초 제출 자원을 정리했습니다. 별도 시연 EC2에서는 요청을 늘려 지표를 측정했고, 무료 서브도메인에 Let’s Encrypt 인증서를 적용해 HTTPS도 확인했습니다.
 
 발표할 때는 [구성도](architecture.png) → [외부 응답](evidence/sydney-health.jpg) → [보안 그룹](evidence/sydney-inventory.txt)과 [IAM](evidence/sydney-iam.txt) → [정리 결과](evidence/sydney-cleanup.txt) 순서로 열면 된다. 아래 세 문장을 자기 말로 답해 보자.
 
