@@ -15,7 +15,7 @@
 | 네트워크·구성도 | 새 VPC·서브넷·IGW·경로표·보안 그룹의 실제 연결 및 EC2 배치. [아키텍처](docs/architecture.png) · [시드니 인벤토리](docs/evidence/sydney-inventory.txt) |
 | 외부 접속 | **방식 B**, 검증 당시 `http://13.211.222.23/health`의 `200 OK`와 3바이트 `OK\n`. [외부 응답 화면](docs/evidence/sydney-health.jpg) · [curl 원본](docs/evidence/sydney-external-health.txt) |
 | SSH·내부 및 아웃바운드 | SSH `ec2-user`, 호스트 키 대조, Nginx 활성, 내부 `localhost/` 200, 외부 `https://example.com/` 200. [EC2 내부 기록](docs/evidence/sydney-host.txt) |
-| 최소권한 | AWS가 발급한 프로젝트 세션에서 전용 `PeerSydneyWebLab` 역할을 준비하고, 실제 생성·삭제 작업은 그 제한 역할로 실행. [IAM 검증](docs/evidence/sydney-iam.txt) |
+| 최소권한 | AWS가 발급한 프로젝트 세션에서 전용 `PeerSydneyWebLab` 역할을 준비하고, 실제 생성·삭제 작업은 그 제한 역할로 실행. [IAM 역할과 권한 사용 절차](docs/sydney-iam.md) · [IAM 검증](docs/evidence/sydney-iam.txt) |
 | 장애 및 정리 | 리전과 태그 조건에 따른 실제 권한 검사, EC2·EBS·EIP·IGW·VPC 종료·삭제·미할당 근거. [트러블슈팅](docs/troubleshooting.md) · [정리 체크리스트](docs/cleanup-checklist.md) |
 | HTTPS 보너스 | 별도 시드니 시연 EC2에 무료 서브도메인과 Let’s Encrypt 인증서를 적용했다. 외부 HTTPS 홈페이지와 `/health`에서 200을 확인했다. [검증 원본](docs/evidence/sydney-demo-https.txt) |
 | Docker 보너스 | Nginx 컨테이너의 호스트 80 → 컨테이너 80과 내부·외부 응답 확인. [Docker 실행 화면](docs/evidence/sydney-docker.jpg) · [컨테이너 외부 응답 화면](docs/evidence/sydney-docker-health.jpg) |
@@ -34,6 +34,8 @@
 4. 외부 PC에서 인증서 검증을 켠 상태로 HTTPS 홈페이지와 `/health`를 요청했다. 둘 다 `200`을 반환했고 `/health` 본문은 `OK`였다. [DNS·HTTPS 응답·인증서 원본](docs/evidence/sydney-demo-https.txt)
 
 시연 당시 홈페이지 주소는 `https://aws-ec2-lab-15-135-83-167.sslip.io/`였다. 시연 EC2의 자동 종료 예정은 **2026-11-30 19:39:52 KST**다. 종료 후에는 퍼블릭 IP가 재할당될 수 있으므로 저장된 검증 기록으로 평가한다.
+
+[HTTPS 상세 적용 절차](docs/sydney-https.md) · [외부 HTTPS 타임아웃 트러블슈팅](docs/troubleshooting.md#시드니-시연-ec2의-외부-https-접속이-타임아웃된-사례)
 
 ## 동료평가를 시작하는 순서
 
